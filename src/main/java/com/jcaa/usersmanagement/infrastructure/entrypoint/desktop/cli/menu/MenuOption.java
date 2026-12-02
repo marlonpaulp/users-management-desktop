@@ -20,7 +20,7 @@ public enum MenuOption {
   CREATE_BIEN(9, "Create bien"),
   UPDATE_BIEN(10, "Update bien"),
   DELETE_BIEN(11, "Delete bien"),
-
+  CONSULTAS_CEA(12, "Consultas CEA - Bienes y Suministros"),
   EXIT(0, "Exit");
 
   private final int number;
