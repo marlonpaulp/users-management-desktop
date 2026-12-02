@@ -15,6 +15,7 @@ public final class PersistenceException extends RuntimeException {
   private static final String MESSAGE_FIND_BIEN = "Failed to find bien with ID: '%s'.";
   private static final String MESSAGE_ALL_BIEN = "Failed to retrieve all bienes.";
   private static final String MESSAGE_DELETE_BIEN = "Failed to delete bien with ID: '%s'.";
+  private static final String MESSAGE_CEA_QUERY = "Failed to execute CEA query.";
 
   private PersistenceException(final String message, final Throwable cause) {
     super(message, cause);
@@ -74,5 +75,10 @@ public final class PersistenceException extends RuntimeException {
   public static PersistenceException becauseDeleteBienFailed(
           final String bienId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_DELETE_BIEN, bienId), cause);
+  }
+
+  public static PersistenceException becauseCeaQueryFailed(
+          final Throwable cause) {
+    return new PersistenceException(MESSAGE_CEA_QUERY, cause);
   }
 }
