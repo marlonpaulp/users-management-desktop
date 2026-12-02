@@ -21,6 +21,8 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuO
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.BienController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea.ConsultasCeaHandler;
+
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
 import java.util.Optional;
@@ -104,7 +106,8 @@ public final class UserManagementCli {
                 Map.entry(MenuOption.FIND_BIEN, new FindBienByIdHandler(bienController, console, bienPrinter)),
                 Map.entry(MenuOption.CREATE_BIEN, new CreateBienHandler(bienController, console, bienPrinter)),
                 Map.entry(MenuOption.UPDATE_BIEN, new UpdateBienHandler(bienController, console, bienPrinter)),
-                Map.entry(MenuOption.DELETE_BIEN, new DeleteBienHandler(bienController, console))
+                Map.entry(MenuOption.DELETE_BIEN, new DeleteBienHandler(bienController, console)),
+                Map.entry(MenuOption.CONSULTAS_CEA, new ConsultasCeaHandler(console))
         );
     }
 
