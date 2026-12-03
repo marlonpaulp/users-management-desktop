@@ -24,6 +24,7 @@ public final class Main {
                     container.bienController(),
                     container.consultarSolicitudesPendientesUseCase(),
                     container.consultarOrdenesCompraMesUseCase(),
+                    container.consultarBienesDisponiblesUseCase(),
                     console
             ).start();
         }

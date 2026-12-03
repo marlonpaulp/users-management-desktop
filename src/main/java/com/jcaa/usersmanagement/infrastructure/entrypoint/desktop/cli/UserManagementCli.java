@@ -24,6 +24,7 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.Use
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea.ConsultasCeaHandler;
 import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
@@ -45,6 +46,7 @@ public final class UserManagementCli {
     private final BienController bienController;
     private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
     private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
+    private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsoleIO console;
 
     public void start() {
@@ -110,9 +112,13 @@ public final class UserManagementCli {
                 Map.entry(MenuOption.FIND_BIEN, new FindBienByIdHandler(bienController, console, bienPrinter)),
                 Map.entry(MenuOption.CREATE_BIEN, new CreateBienHandler(bienController, console, bienPrinter)),
                 Map.entry(MenuOption.UPDATE_BIEN, new UpdateBienHandler(bienController, console, bienPrinter)),
-                Map.entry(MenuOption.DELETE_BIEN, new DeleteBienHandler(bienController, console)),
-                                Map.entry(MenuOption.CONSULTAS_CEA, new ConsultasCeaHandler(console, consultarSolicitudesPendientesUseCase,
-                                consultarOrdenesCompraMesUseCase))
+                Map.entry(
+                        MenuOption.CONSULTAS_CEA,
+                        new ConsultasCeaHandler(
+                                console,
+                                consultarSolicitudesPendientesUseCase,
+                                consultarOrdenesCompraMesUseCase,
+                                consultarBienesDisponiblesUseCase))
         );
     }
 
