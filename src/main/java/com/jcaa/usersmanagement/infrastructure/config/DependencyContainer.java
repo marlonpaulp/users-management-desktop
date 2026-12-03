@@ -6,13 +6,15 @@ import com.jcaa.usersmanagement.application.port.in.GetAllUsersUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetUserByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.LoginUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
-import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
+
 
 import com.jcaa.usersmanagement.application.port.in.CreateBienUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteBienUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetAllBienesUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetBienByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateBienUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
 
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
@@ -28,6 +30,7 @@ import com.jcaa.usersmanagement.application.service.GetAllBienesService;
 import com.jcaa.usersmanagement.application.service.GetBienByIdService;
 import com.jcaa.usersmanagement.application.service.UpdateBienService;
 import com.jcaa.usersmanagement.application.service.ConsultarSolicitudesPendientesService;
+import com.jcaa.usersmanagement.application.service.ConsultarOrdenesCompraMesService;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
@@ -62,6 +65,7 @@ public final class DependencyContainer {
     private final UserController userController;
     private final BienController bienController;
     private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
+    private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
 
     public DependencyContainer() {
         final AppProperties properties = new AppProperties();
@@ -79,6 +83,9 @@ public final class DependencyContainer {
 
         this.consultarSolicitudesPendientesUseCase =
                 new ConsultarSolicitudesPendientesService(consultasCeaRepository);
+
+        this.consultarOrdenesCompraMesUseCase =
+                new ConsultarOrdenesCompraMesService(consultasCeaRepository);
 
         final JavaMailEmailSenderAdapter emailSender =
                 new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -153,6 +160,10 @@ public final class DependencyContainer {
 
     public ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase() {
         return consultarSolicitudesPendientesUseCase;
+    }
+
+    public ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase() {
+        return consultarOrdenesCompraMesUseCase;
     }
 
     private static Connection buildDatabaseConnection(
