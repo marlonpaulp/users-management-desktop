@@ -2,6 +2,7 @@ package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea;
 
 import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
@@ -14,17 +15,19 @@ public final class ConsultasCeaHandler implements OperationHandler {
     private final ConsoleIO console;
     private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
     private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
-
+    private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsultaCeaPrinter printer;
 
     public ConsultasCeaHandler(
             final ConsoleIO console,
             final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase,
-            final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase) {
+            final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase,
+            final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase) {
 
         this.console = console;
         this.consultarSolicitudesPendientesUseCase = consultarSolicitudesPendientesUseCase;
         this.consultarOrdenesCompraMesUseCase = consultarOrdenesCompraMesUseCase;
+        this.consultarBienesDisponiblesUseCase = consultarBienesDisponiblesUseCase;
         this.printer = new ConsultaCeaPrinter(console);
     }
 
@@ -42,6 +45,7 @@ public final class ConsultasCeaHandler implements OperationHandler {
             console.println("  [3] Cotizaciones por solicitud");
             console.println("  [4] Historial de compras por centro de costo");
             console.println("  [5] Solicitudes autorizadas por area");
+            console.println("  [6] Bienes disponibles en inventario");
             console.println("  [0] Volver al menu principal");
             console.println("  ==========================================");
 
@@ -55,6 +59,8 @@ public final class ConsultasCeaHandler implements OperationHandler {
                 ejecutarConsultaOrdenesCompraMes();
             } else if (option >= 3 && option <= 5) {
                 console.println("  Esta consulta se implementara posteriormente.");
+            } else if (option == 6) {
+                ejecutarConsultaBienesDisponibles();
             } else {
                 console.println("  Opcion no valida.");
             }
@@ -84,6 +90,22 @@ public final class ConsultasCeaHandler implements OperationHandler {
 
             printer.printResults(
                     "ORDENES DE COMPRA DEL MES ACTUAL",
+                    resultados);
+
+        } catch (final PersistenceException exception) {
+            console.println();
+            console.println("  No fue posible ejecutar la consulta en la base de datos.");
+            console.println("  Detalle: " + exception.getMessage());
+        }
+    }
+
+    private void ejecutarConsultaBienesDisponibles() {
+        try {
+            final var resultados =
+                    consultarBienesDisponiblesUseCase.ejecutar();
+
+            printer.printResults(
+                    "BIENES DISPONIBLES EN INVENTARIO",
                     resultados);
 
         } catch (final PersistenceException exception) {

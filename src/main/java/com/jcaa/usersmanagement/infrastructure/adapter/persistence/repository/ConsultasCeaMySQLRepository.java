@@ -2,6 +2,7 @@ package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 
 import com.jcaa.usersmanagement.application.port.out.ConsultarSolicitudesPendientesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarOrdenesCompraMesPort;
+import com.jcaa.usersmanagement.application.port.out.ConsultarBienesDisponiblesPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 
 import java.sql.Connection;
@@ -18,7 +19,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public final class ConsultasCeaMySQLRepository
         implements ConsultarSolicitudesPendientesPort,
-        ConsultarOrdenesCompraMesPort {
+        ConsultarOrdenesCompraMesPort,
+        ConsultarBienesDisponiblesPort {
 
     private static final String SQL_SOLICITUDES_PENDIENTES =
             "SELECT "
@@ -61,6 +63,21 @@ public final class ConsultasCeaMySQLRepository
                     + "WHERE oc.fecha_orden >= DATE_FORMAT(CURRENT_DATE(), '%Y-%m-01') "
                     + "AND oc.fecha_orden < DATE_ADD(LAST_DAY(CURRENT_DATE()), INTERVAL 1 DAY) "
                     + "ORDER BY oc.fecha_orden DESC";
+
+    private static final String SQL_BIENES_DISPONIBLES =
+            "SELECT "
+                    + "id, "
+                    + "codigo, "
+                    + "nombre, "
+                    + "descripcion, "
+                    + "tipo, "
+                    + "clasificacion, "
+                    + "unidad_medida, "
+                    + "valor_unitario, "
+                    + "estado "
+                    + "FROM bienes "
+                    + "WHERE estado = ? "
+                    + "ORDER BY nombre ASC";
 
     private final Connection connection;
 
@@ -161,6 +178,44 @@ public final class ConsultasCeaMySQLRepository
 
                     fila.put("monto_total_mes",
                             resultSet.getBigDecimal("monto_total_mes"));
+
+                    resultados.add(fila);
+                }
+            }
+
+            return resultados;
+
+        } catch (final SQLException exception) {
+            throw PersistenceException.becauseCeaQueryFailed(exception);
+        }
+    }
+
+    @Override
+    public List<Map<String, Object>> consultarBienesDisponibles() {
+
+        final List<Map<String, Object>> resultados = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(SQL_BIENES_DISPONIBLES)) {
+
+            statement.setString(1, "DISPONIBLE");
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    final Map<String, Object> fila = new LinkedHashMap<>();
+
+                    fila.put("id", resultSet.getString("id"));
+                    fila.put("codigo", resultSet.getString("codigo"));
+                    fila.put("nombre", resultSet.getString("nombre"));
+                    fila.put("descripcion", resultSet.getString("descripcion"));
+                    fila.put("tipo", resultSet.getString("tipo"));
+                    fila.put("clasificacion", resultSet.getString("clasificacion"));
+                    fila.put("unidad_medida", resultSet.getString("unidad_medida"));
+                    fila.put("valor_unitario",
+                            resultSet.getBigDecimal("valor_unitario"));
+                    fila.put("estado", resultSet.getString("estado"));
 
                     resultados.add(fila);
                 }
