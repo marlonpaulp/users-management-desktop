@@ -1,13 +1,27 @@
 package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea;
 
+import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
-import lombok.RequiredArgsConstructor;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea.io.ConsultaCeaPrinter;
 
-@RequiredArgsConstructor
+
+
 public final class ConsultasCeaHandler implements OperationHandler {
 
     private final ConsoleIO console;
+    private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
+
+    private final ConsultaCeaPrinter printer;
+
+    public ConsultasCeaHandler(
+            final ConsoleIO console,
+            final ConsultarSolicitudesPendientesUseCase useCase) {
+        this.console = console;
+        this.consultarSolicitudesPendientesUseCase = useCase;
+        this.printer = new ConsultaCeaPrinter(console);
+    }
 
     @Override
     public void handle() {
@@ -30,12 +44,29 @@ public final class ConsultasCeaHandler implements OperationHandler {
 
             if (option == 0) {
                 running = false;
-            } else if (option >= 1 && option <= 5) {
-                console.println("  Consulta seleccionada: " + option);
-                console.println("  Implementaremos su ejecucion en el siguiente paso.");
+            } else if (option == 1) {
+                ejecutarConsultaSolicitudesPendientes();
+            } else if (option >= 2 && option <= 5) {
+                console.println("  Esta consulta se implementara posteriormente.");
             } else {
                 console.println("  Opcion no valida.");
             }
+        }
+    }
+
+    private void ejecutarConsultaSolicitudesPendientes() {
+        try {
+            final var resultados =
+                    consultarSolicitudesPendientesUseCase.ejecutar();
+
+            printer.printResults(
+                    "SOLICITUDES DE COMPRA PENDIENTES",
+                    resultados);
+
+        } catch (final PersistenceException exception) {
+            console.println();
+            console.println("  No fue posible ejecutar la consulta en la base de datos.");
+            console.println("  Detalle: " + exception.getMessage());
         }
     }
 }

@@ -22,6 +22,7 @@ public final class Main {
             new UserManagementCli(
                     container.userController(),
                     container.bienController(),
+                    container.consultarSolicitudesPendientesUseCase(),
                     console
             ).start();
         }

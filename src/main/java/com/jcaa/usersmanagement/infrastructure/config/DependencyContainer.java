@@ -6,6 +6,7 @@ import com.jcaa.usersmanagement.application.port.in.GetAllUsersUseCase;
 import com.jcaa.usersmanagement.application.port.in.GetUserByIdUseCase;
 import com.jcaa.usersmanagement.application.port.in.LoginUseCase;
 import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
 
 import com.jcaa.usersmanagement.application.port.in.CreateBienUseCase;
 import com.jcaa.usersmanagement.application.port.in.DeleteBienUseCase;
@@ -26,6 +27,7 @@ import com.jcaa.usersmanagement.application.service.DeleteBienService;
 import com.jcaa.usersmanagement.application.service.GetAllBienesService;
 import com.jcaa.usersmanagement.application.service.GetBienByIdService;
 import com.jcaa.usersmanagement.application.service.UpdateBienService;
+import com.jcaa.usersmanagement.application.service.ConsultarSolicitudesPendientesService;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
@@ -33,9 +35,11 @@ import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.Databa
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.BienRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.ConsultasCeaMySQLRepository;
 
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.BienController;
+
 
 import java.sql.Connection;
 import jakarta.validation.Validator;
@@ -57,6 +61,7 @@ public final class DependencyContainer {
 
     private final UserController userController;
     private final BienController bienController;
+    private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
 
     public DependencyContainer() {
         final AppProperties properties = new AppProperties();
@@ -68,6 +73,12 @@ public final class DependencyContainer {
         final Connection bienConnection = buildDatabaseConnection(properties);
         final BienRepositoryMySQL bienRepository =
                 new BienRepositoryMySQL(bienConnection);
+        // Consultas CEA
+        final ConsultasCeaMySQLRepository consultasCeaRepository =
+                new ConsultasCeaMySQLRepository(bienConnection);
+
+        this.consultarSolicitudesPendientesUseCase =
+                new ConsultarSolicitudesPendientesService(consultasCeaRepository);
 
         final JavaMailEmailSenderAdapter emailSender =
                 new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -138,6 +149,10 @@ public final class DependencyContainer {
 
     public BienController bienController() {
         return bienController;
+    }
+
+    public ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase() {
+        return consultarSolicitudesPendientesUseCase;
     }
 
     private static Connection buildDatabaseConnection(

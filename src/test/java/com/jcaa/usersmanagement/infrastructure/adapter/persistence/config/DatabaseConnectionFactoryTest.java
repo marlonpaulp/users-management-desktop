@@ -49,8 +49,10 @@ class DatabaseConnectionFactoryTest {
     // Arrange
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
-          .when(() -> DriverManager.getConnection(any(), any(), any()))
-          .thenReturn(mockConnection);
+              .when(() -> DriverManager.getConnection(
+                      any(String.class),
+                      any(java.util.Properties.class)))
+              .thenReturn(mockConnection);
 
       // Act
       final Connection result = DatabaseConnectionFactory.createConnection(config);
@@ -70,8 +72,10 @@ class DatabaseConnectionFactoryTest {
     final SQLException cause = new SQLException("Connection refused");
     try (final MockedStatic<DriverManager> mockedDriverManager = mockStatic(DriverManager.class)) {
       mockedDriverManager
-          .when(() -> DriverManager.getConnection(any(), any(), any()))
-          .thenThrow(cause);
+              .when(() -> DriverManager.getConnection(
+                      any(String.class),
+                      any(java.util.Properties.class)))
+              .thenThrow(cause);
 
       // Act + Assert
       assertThrows(
