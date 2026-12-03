@@ -43,3 +43,6 @@ build/
 
 # Configuración local con credenciales
 src/main/resources/application-local.properties
+
+# Certificados locales de TiDB
+/certificados/
