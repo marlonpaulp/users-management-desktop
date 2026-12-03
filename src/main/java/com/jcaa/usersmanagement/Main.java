@@ -23,6 +23,7 @@ public final class Main {
                     container.userController(),
                     container.bienController(),
                     container.consultarSolicitudesPendientesUseCase(),
+                    container.consultarOrdenesCompraMesUseCase(),
                     console
             ).start();
         }

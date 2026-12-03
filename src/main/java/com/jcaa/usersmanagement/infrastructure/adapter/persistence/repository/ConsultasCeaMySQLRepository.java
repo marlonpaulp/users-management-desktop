@@ -1,6 +1,7 @@
 package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 
 import com.jcaa.usersmanagement.application.port.out.ConsultarSolicitudesPendientesPort;
+import com.jcaa.usersmanagement.application.port.out.ConsultarOrdenesCompraMesPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 
 import java.sql.Connection;
@@ -16,7 +17,8 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 public final class ConsultasCeaMySQLRepository
-        implements ConsultarSolicitudesPendientesPort {
+        implements ConsultarSolicitudesPendientesPort,
+        ConsultarOrdenesCompraMesPort {
 
     private static final String SQL_SOLICITUDES_PENDIENTES =
             "SELECT "
@@ -42,6 +44,23 @@ public final class ConsultasCeaMySQLRepository
                     + "ON a.id = e.area_id "
                     + "WHERE sc.estado = ? "
                     + "ORDER BY sc.fecha_solicitud DESC";
+
+    private static final String SQL_ORDENES_COMPRA_MES =
+            "SELECT "
+                    + "oc.numero_orden, "
+                    + "oc.fecha_orden, "
+                    + "p.nit AS nit_proveedor, "
+                    + "p.nombre AS proveedor, "
+                    + "oc.estado, "
+                    + "oc.monto_total, "
+                    + "COUNT(*) OVER() AS total_ordenes_mes, "
+                    + "SUM(oc.monto_total) OVER() AS monto_total_mes "
+                    + "FROM ordenes_compra oc "
+                    + "INNER JOIN proveedores p "
+                    + "ON p.id = oc.proveedor_id "
+                    + "WHERE oc.fecha_orden >= DATE_FORMAT(CURRENT_DATE(), '%Y-%m-01') "
+                    + "AND oc.fecha_orden < DATE_ADD(LAST_DAY(CURRENT_DATE()), INTERVAL 1 DAY) "
+                    + "ORDER BY oc.fecha_orden DESC";
 
     private final Connection connection;
 
@@ -93,6 +112,55 @@ public final class ConsultasCeaMySQLRepository
 
                     fila.put("subtotal",
                             resultSet.getBigDecimal("subtotal"));
+
+                    resultados.add(fila);
+                }
+            }
+
+            return resultados;
+
+        } catch (final SQLException exception) {
+            throw PersistenceException.becauseCeaQueryFailed(exception);
+        }
+    }
+
+    @Override
+    public List<Map<String, Object>> consultarOrdenesCompraMes() {
+
+        final List<Map<String, Object>> resultados = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(SQL_ORDENES_COMPRA_MES)) {
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    final Map<String, Object> fila = new LinkedHashMap<>();
+
+                    fila.put("numero_orden",
+                            resultSet.getString("numero_orden"));
+
+                    fila.put("fecha_orden",
+                            resultSet.getDate("fecha_orden"));
+
+                    fila.put("nit_proveedor",
+                            resultSet.getString("nit_proveedor"));
+
+                    fila.put("proveedor",
+                            resultSet.getString("proveedor"));
+
+                    fila.put("estado",
+                            resultSet.getString("estado"));
+
+                    fila.put("monto_total",
+                            resultSet.getBigDecimal("monto_total"));
+
+                    fila.put("total_ordenes_mes",
+                            resultSet.getLong("total_ordenes_mes"));
+
+                    fila.put("monto_total_mes",
+                            resultSet.getBigDecimal("monto_total_mes"));
 
                     resultados.add(fila);
                 }
