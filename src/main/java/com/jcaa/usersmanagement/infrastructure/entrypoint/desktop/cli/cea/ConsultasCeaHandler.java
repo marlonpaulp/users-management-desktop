@@ -3,6 +3,8 @@ package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea;
 import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendientesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarProveedoresCotizacionUseCase;
+
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
@@ -16,18 +18,21 @@ public final class ConsultasCeaHandler implements OperationHandler {
     private final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase;
     private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
     private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
+    private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
     private final ConsultaCeaPrinter printer;
 
     public ConsultasCeaHandler(
             final ConsoleIO console,
             final ConsultarSolicitudesPendientesUseCase consultarSolicitudesPendientesUseCase,
             final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase,
-            final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase) {
+            final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase,
+            final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase) {
 
         this.console = console;
         this.consultarSolicitudesPendientesUseCase = consultarSolicitudesPendientesUseCase;
         this.consultarOrdenesCompraMesUseCase = consultarOrdenesCompraMesUseCase;
         this.consultarBienesDisponiblesUseCase = consultarBienesDisponiblesUseCase;
+        this.consultarProveedoresCotizacionUseCase = consultarProveedoresCotizacionUseCase;
         this.printer = new ConsultaCeaPrinter(console);
     }
 
@@ -57,7 +62,9 @@ public final class ConsultasCeaHandler implements OperationHandler {
                 ejecutarConsultaSolicitudesPendientes();
             } else if (option == 2) {
                 ejecutarConsultaOrdenesCompraMes();
-            } else if (option >= 3 && option <= 5) {
+            } else if (option == 3) {
+                ejecutarConsultaProveedoresCotizacion();
+            } else if (option == 4 || option == 5) {
                 console.println("  Esta consulta se implementara posteriormente.");
             } else if (option == 6) {
                 ejecutarConsultaBienesDisponibles();
@@ -107,6 +114,40 @@ public final class ConsultasCeaHandler implements OperationHandler {
             printer.printResults(
                     "BIENES DISPONIBLES EN INVENTARIO",
                     resultados);
+
+        } catch (final PersistenceException exception) {
+            console.println();
+            console.println("  No fue posible ejecutar la consulta en la base de datos.");
+            console.println("  Detalle: " + exception.getMessage());
+        }
+    }
+
+    private void ejecutarConsultaProveedoresCotizacion() {
+        try {
+            console.println();
+            console.println("  ==========================================");
+            console.println("       PROVEEDORES QUE PRESENTARON COTIZACION");
+            console.println("  ==========================================");
+
+            final String entrada =
+                    console.readRequired("  Ingrese el ID de la solicitud de compra: ");
+
+            final Long solicitudId = Long.parseLong(entrada.trim());
+
+            final var resultados =
+                    consultarProveedoresCotizacionUseCase.ejecutar(solicitudId);
+
+            printer.printResults(
+                    "PROVEEDORES Y PRECIOS POR SOLICITUD",
+                    resultados);
+
+        } catch (final NumberFormatException exception) {
+            console.println();
+            console.println("  El ID debe ser un numero entero valido.");
+
+        } catch (final IllegalArgumentException exception) {
+            console.println();
+            console.println("  " + exception.getMessage());
 
         } catch (final PersistenceException exception) {
             console.println();
