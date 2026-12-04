@@ -3,6 +3,7 @@ package com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository;
 import com.jcaa.usersmanagement.application.port.out.ConsultarSolicitudesPendientesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarOrdenesCompraMesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarBienesDisponiblesPort;
+import com.jcaa.usersmanagement.application.port.out.ConsultarProveedoresCotizacionPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 
 import java.sql.Connection;
@@ -20,7 +21,8 @@ import lombok.RequiredArgsConstructor;
 public final class ConsultasCeaMySQLRepository
         implements ConsultarSolicitudesPendientesPort,
         ConsultarOrdenesCompraMesPort,
-        ConsultarBienesDisponiblesPort {
+        ConsultarBienesDisponiblesPort,
+        ConsultarProveedoresCotizacionPort {
 
     private static final String SQL_SOLICITUDES_PENDIENTES =
             "SELECT "
@@ -78,6 +80,37 @@ public final class ConsultasCeaMySQLRepository
                     + "FROM bienes "
                     + "WHERE estado = ? "
                     + "ORDER BY nombre ASC";
+
+
+    private static final String SQL_PROVEEDORES_COTIZACION =
+            "SELECT "
+                    + "c.solicitud_id, "
+                    + "c.numero_cotizacion, "
+                    + "c.fecha_solicitud, "
+                    + "c.fecha_respuesta, "
+                    + "c.estado AS estado_cotizacion, "
+                    + "p.id AS proveedor_id, "
+                    + "p.nit, "
+                    + "p.nombre AS proveedor, "
+                    + "p.telefono, "
+                    + "p.email, "
+                    + "b.codigo AS codigo_bien, "
+                    + "b.nombre AS bien, "
+                    + "dc.cantidad_cotizada, "
+                    + "dc.valor_unitario AS precio_unitario, "
+                    + "dc.subtotal, "
+                    + "c.valor_total AS total_cotizacion "
+                    + "FROM cotizaciones c "
+                    + "INNER JOIN proveedores p "
+                    + "ON c.proveedor_id = p.id "
+                    + "INNER JOIN detalle_cotizacion dc "
+                    + "ON c.id = dc.cotizacion_id "
+                    + "INNER JOIN detalle_solicitud ds "
+                    + "ON dc.detalle_solicitud_id = ds.id "
+                    + "INNER JOIN bienes b "
+                    + "ON ds.bien_id = b.id "
+                    + "WHERE c.solicitud_id = ? "
+                    + "ORDER BY p.nombre ASC, b.nombre ASC";
 
     private final Connection connection;
 
@@ -216,6 +249,83 @@ public final class ConsultasCeaMySQLRepository
                     fila.put("valor_unitario",
                             resultSet.getBigDecimal("valor_unitario"));
                     fila.put("estado", resultSet.getString("estado"));
+
+                    resultados.add(fila);
+                }
+            }
+
+            return resultados;
+
+        } catch (final SQLException exception) {
+            throw PersistenceException.becauseCeaQueryFailed(exception);
+        }
+    }
+
+
+    @Override
+    public List<Map<String, Object>> consultarProveedoresPorSolicitud(
+            final Long solicitudId) {
+
+        final List<Map<String, Object>> resultados = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(SQL_PROVEEDORES_COTIZACION)) {
+
+            statement.setLong(1, solicitudId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    final Map<String, Object> fila = new LinkedHashMap<>();
+
+                    fila.put("solicitud_id",
+                            resultSet.getLong("solicitud_id"));
+
+                    fila.put("numero_cotizacion",
+                            resultSet.getString("numero_cotizacion"));
+
+                    fila.put("fecha_solicitud",
+                            resultSet.getDate("fecha_solicitud"));
+
+                    fila.put("fecha_respuesta",
+                            resultSet.getDate("fecha_respuesta"));
+
+                    fila.put("estado_cotizacion",
+                            resultSet.getString("estado_cotizacion"));
+
+                    fila.put("proveedor_id",
+                            resultSet.getLong("proveedor_id"));
+
+                    fila.put("nit",
+                            resultSet.getString("nit"));
+
+                    fila.put("proveedor",
+                            resultSet.getString("proveedor"));
+
+                    fila.put("telefono",
+                            resultSet.getString("telefono"));
+
+                    fila.put("email",
+                            resultSet.getString("email"));
+
+                    fila.put("codigo_bien",
+                            resultSet.getString("codigo_bien"));
+
+                    fila.put("bien",
+                            resultSet.getString("bien"));
+
+                    fila.put("cantidad_cotizada",
+                            resultSet.getBigDecimal("cantidad_cotizada"));
+
+                    fila.put("precio_unitario",
+                            resultSet.getBigDecimal("precio_unitario"));
+
+                    fila.put("subtotal",
+                            resultSet.getBigDecimal("subtotal"));
+
+                    fila.put("total_cotizacion",
+                            resultSet.getBigDecimal("total_cotizacion"));
 
                     resultados.add(fila);
                 }
