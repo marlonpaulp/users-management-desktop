@@ -39,6 +39,7 @@ import com.jcaa.usersmanagement.application.service.ConsultarBienesDisponiblesSe
 import com.jcaa.usersmanagement.application.service.ConsultarProveedoresCotizacionService;
 import com.jcaa.usersmanagement.application.service.ConsultarHistorialComprasPorCentroCostoService;
 import com.jcaa.usersmanagement.application.service.ConsultarSolicitudesAutorizadasPorAreaService;
+import com.jcaa.usersmanagement.application.service.NotificacionInformeCeaService;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
@@ -51,6 +52,15 @@ import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.Co
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.BienController;
 
+import com.jcaa.usersmanagement.application.service.ExportacionConsultasService;
+
+import com.jcaa.usersmanagement.application.port.out.export.ExportStrategy;
+
+import com.jcaa.usersmanagement.infrastructure.adapter.export.JsonExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.ExcelExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfExportStrategy;
+
+import java.util.List;
 
 import java.sql.Connection;
 import jakarta.validation.Validator;
@@ -78,6 +88,8 @@ public final class DependencyContainer {
     private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
     private final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase;
     private final ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase;
+    private final ExportacionConsultasService exportacionConsultasService;
+    private final NotificacionInformeCeaService notificacionInformeCeaService;
 
     public DependencyContainer() {
         final AppProperties properties = new AppProperties();
@@ -111,10 +123,23 @@ public final class DependencyContainer {
         this.consultarSolicitudesAutorizadasPorAreaUseCase =
                 new ConsultarSolicitudesAutorizadasPorAreaService(consultasCeaRepository);
 
+        // Estrategias de exportación de consultas CEA
+        final List<ExportStrategy> exportStrategies = List.of(
+                new JsonExportStrategy(),
+                new ExcelExportStrategy(),
+                new PdfExportStrategy()
+        );
+
+// Servicio selector de estrategias
+        this.exportacionConsultasService =
+                new ExportacionConsultasService(exportStrategies);
+
         final JavaMailEmailSenderAdapter emailSender =
                 new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
         final EmailNotificationService emailNotification =
                 new EmailNotificationService(emailSender);
+        this.notificacionInformeCeaService =
+                new NotificacionInformeCeaService(emailSender);
 
         final Validator validator = ValidatorProvider.buildValidator();
 
@@ -204,6 +229,14 @@ public final class DependencyContainer {
 
     public ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase() {
         return consultarSolicitudesAutorizadasPorAreaUseCase;
+    }
+
+    public NotificacionInformeCeaService notificacionInformeCeaService() {
+        return notificacionInformeCeaService;
+    }
+
+    public ExportacionConsultasService exportacionConsultasService() {
+        return exportacionConsultasService;
     }
 
     private static Connection buildDatabaseConnection(

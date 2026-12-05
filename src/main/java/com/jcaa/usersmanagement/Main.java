@@ -28,6 +28,8 @@ public final class Main {
                     container.consultarProveedoresCotizacionUseCase(),
                     container.consultarHistorialComprasPorCentroCostoUseCase(),
                     container.consultarSolicitudesAutorizadasPorAreaUseCase(),
+                    container.exportacionConsultasService(),
+                    container.notificacionInformeCeaService(),
                     console
             ).start();
         }
