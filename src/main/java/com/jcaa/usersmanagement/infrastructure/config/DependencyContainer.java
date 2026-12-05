@@ -17,6 +17,8 @@ import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendient
 import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarProveedoresCotizacionUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarHistorialComprasPorCentroCostoUseCase;
+
 
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
@@ -35,6 +37,7 @@ import com.jcaa.usersmanagement.application.service.ConsultarSolicitudesPendient
 import com.jcaa.usersmanagement.application.service.ConsultarOrdenesCompraMesService;
 import com.jcaa.usersmanagement.application.service.ConsultarBienesDisponiblesService;
 import com.jcaa.usersmanagement.application.service.ConsultarProveedoresCotizacionService;
+import com.jcaa.usersmanagement.application.service.ConsultarHistorialComprasPorCentroCostoService;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
@@ -72,6 +75,7 @@ public final class DependencyContainer {
     private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
     private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
+    private final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase;
 
     public DependencyContainer() {
         final AppProperties properties = new AppProperties();
@@ -98,6 +102,9 @@ public final class DependencyContainer {
 
         this.consultarProveedoresCotizacionUseCase =
                 new ConsultarProveedoresCotizacionService(consultasCeaRepository);
+
+        this.consultarHistorialComprasPorCentroCostoUseCase =
+                new ConsultarHistorialComprasPorCentroCostoService(consultasCeaRepository);
 
         final JavaMailEmailSenderAdapter emailSender =
                 new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -184,6 +191,10 @@ public final class DependencyContainer {
 
     public ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase() {
         return consultarProveedoresCotizacionUseCase;
+    }
+
+    public ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase() {
+        return consultarHistorialComprasPorCentroCostoUseCase;
     }
 
     private static Connection buildDatabaseConnection(

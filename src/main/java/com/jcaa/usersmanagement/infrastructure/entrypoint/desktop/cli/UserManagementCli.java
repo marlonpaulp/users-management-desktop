@@ -26,6 +26,7 @@ import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesPendient
 import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarProveedoresCotizacionUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarHistorialComprasPorCentroCostoUseCase;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
@@ -49,6 +50,7 @@ public final class UserManagementCli {
     private final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase;
     private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
+    private final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase;
     private final ConsoleIO console;
 
     public void start() {
@@ -121,7 +123,8 @@ public final class UserManagementCli {
                                 consultarSolicitudesPendientesUseCase,
                                 consultarOrdenesCompraMesUseCase,
                                 consultarBienesDisponiblesUseCase,
-                                consultarProveedoresCotizacionUseCase))
+                                consultarProveedoresCotizacionUseCase,
+                                consultarHistorialComprasPorCentroCostoUseCase))
         );
     }
 

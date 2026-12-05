@@ -4,6 +4,7 @@ import com.jcaa.usersmanagement.application.port.out.ConsultarSolicitudesPendien
 import com.jcaa.usersmanagement.application.port.out.ConsultarOrdenesCompraMesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarBienesDisponiblesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarProveedoresCotizacionPort;
+import com.jcaa.usersmanagement.application.port.out.ConsultarHistorialComprasPorCentroCostoPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 
 import java.sql.Connection;
@@ -22,7 +23,8 @@ public final class ConsultasCeaMySQLRepository
         implements ConsultarSolicitudesPendientesPort,
         ConsultarOrdenesCompraMesPort,
         ConsultarBienesDisponiblesPort,
-        ConsultarProveedoresCotizacionPort {
+        ConsultarProveedoresCotizacionPort,
+        ConsultarHistorialComprasPorCentroCostoPort {
 
     private static final String SQL_SOLICITUDES_PENDIENTES =
             "SELECT "
@@ -111,6 +113,47 @@ public final class ConsultasCeaMySQLRepository
                     + "ON ds.bien_id = b.id "
                     + "WHERE c.solicitud_id = ? "
                     + "ORDER BY p.nombre ASC, b.nombre ASC";
+
+    private static final String SQL_HISTORIAL_COMPRAS_CENTRO_COSTO =
+            "SELECT "
+                    + "cc.id AS centro_costo_id, "
+                    + "cc.codigo AS codigo_centro_costo, "
+                    + "cc.nombre AS centro_costo, "
+                    + "sc.numero_solicitud, "
+                    + "sc.fecha_solicitud, "
+                    + "oc.numero_orden, "
+                    + "oc.fecha_orden, "
+                    + "oc.estado AS estado_orden, "
+                    + "p.nit AS nit_proveedor, "
+                    + "p.nombre AS proveedor, "
+                    + "b.codigo AS codigo_bien, "
+                    + "b.nombre AS bien, "
+                    + "doc.cantidad_solicitada, "
+                    + "doc.cantidad_despachada, "
+                    + "doc.unidad_medida, "
+                    + "doc.valor_unitario, "
+                    + "doc.subtotal AS subtotal_bien, "
+                    + "oc.monto_total AS total_orden, "
+                    + "( "
+                    + "SELECT COALESCE(SUM(oc2.monto_total), 0) "
+                    + "FROM ordenes_compra oc2 "
+                    + "INNER JOIN solicitudes_compra sc2 "
+                    + "ON oc2.solicitud_id = sc2.id "
+                    + "WHERE sc2.centro_costo_id = cc.id "
+                    + ") AS total_compras_centro "
+                    + "FROM centros_costo cc "
+                    + "INNER JOIN solicitudes_compra sc "
+                    + "ON cc.id = sc.centro_costo_id "
+                    + "INNER JOIN ordenes_compra oc "
+                    + "ON sc.id = oc.solicitud_id "
+                    + "INNER JOIN proveedores p "
+                    + "ON oc.proveedor_id = p.id "
+                    + "INNER JOIN detalle_orden_compra doc "
+                    + "ON oc.id = doc.orden_compra_id "
+                    + "INNER JOIN bienes b "
+                    + "ON doc.bien_id = b.id "
+                    + "WHERE cc.id = ? "
+                    + "ORDER BY oc.fecha_orden DESC, oc.numero_orden";
 
     private final Connection connection;
 
@@ -326,6 +369,91 @@ public final class ConsultasCeaMySQLRepository
 
                     fila.put("total_cotizacion",
                             resultSet.getBigDecimal("total_cotizacion"));
+
+                    resultados.add(fila);
+                }
+            }
+
+            return resultados;
+
+        } catch (final SQLException exception) {
+            throw PersistenceException.becauseCeaQueryFailed(exception);
+        }
+    }
+
+    @Override
+    public List<Map<String, Object>> consultarHistorialComprasPorCentroCosto(
+            final Long centroCostoId) {
+
+        final List<Map<String, Object>> resultados = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(SQL_HISTORIAL_COMPRAS_CENTRO_COSTO)) {
+
+            statement.setLong(1, centroCostoId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    final Map<String, Object> fila = new LinkedHashMap<>();
+
+                    fila.put("centro_costo_id",
+                            resultSet.getLong("centro_costo_id"));
+
+                    fila.put("codigo_centro_costo",
+                            resultSet.getString("codigo_centro_costo"));
+
+                    fila.put("centro_costo",
+                            resultSet.getString("centro_costo"));
+
+                    fila.put("numero_solicitud",
+                            resultSet.getString("numero_solicitud"));
+
+                    fila.put("fecha_solicitud",
+                            resultSet.getDate("fecha_solicitud"));
+
+                    fila.put("numero_orden",
+                            resultSet.getString("numero_orden"));
+
+                    fila.put("fecha_orden",
+                            resultSet.getDate("fecha_orden"));
+
+                    fila.put("estado_orden",
+                            resultSet.getString("estado_orden"));
+
+                    fila.put("nit_proveedor",
+                            resultSet.getString("nit_proveedor"));
+
+                    fila.put("proveedor",
+                            resultSet.getString("proveedor"));
+
+                    fila.put("codigo_bien",
+                            resultSet.getString("codigo_bien"));
+
+                    fila.put("bien",
+                            resultSet.getString("bien"));
+
+                    fila.put("cantidad_solicitada",
+                            resultSet.getBigDecimal("cantidad_solicitada"));
+
+                    fila.put("cantidad_despachada",
+                            resultSet.getBigDecimal("cantidad_despachada"));
+
+                    fila.put("unidad_medida",
+                            resultSet.getString("unidad_medida"));
+
+                    fila.put("valor_unitario",
+                            resultSet.getBigDecimal("valor_unitario"));
+
+                    fila.put("subtotal_bien",
+                            resultSet.getBigDecimal("subtotal_bien"));
+
+                    fila.put("total_orden",
+                            resultSet.getBigDecimal("total_orden"));
+
+                    fila.put("total_compras_centro",
+                            resultSet.getBigDecimal("total_compras_centro"));
 
                     resultados.add(fila);
                 }

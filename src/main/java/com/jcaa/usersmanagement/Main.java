@@ -26,6 +26,7 @@ public final class Main {
                     container.consultarOrdenesCompraMesUseCase(),
                     container.consultarBienesDisponiblesUseCase(),
                     container.consultarProveedoresCotizacionUseCase(),
+                    container.consultarHistorialComprasPorCentroCostoUseCase(),
                     console
             ).start();
         }
