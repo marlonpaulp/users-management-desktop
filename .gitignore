@@ -41,8 +41,11 @@ build/
 *.log
 
 
-# Configuración local con credenciales
+# Configuraciï¿½n local con credenciales
 src/main/resources/application-local.properties
 
 # Certificados locales de TiDB
 /certificados/
+
+# Informes generados por el sistema CEA
+informes-cea/
