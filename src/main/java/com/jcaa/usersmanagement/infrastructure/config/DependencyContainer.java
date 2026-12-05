@@ -18,7 +18,7 @@ import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUse
 import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarProveedoresCotizacionUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarHistorialComprasPorCentroCostoUseCase;
-
+import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesAutorizadasPorAreaUseCase;
 
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
@@ -38,6 +38,7 @@ import com.jcaa.usersmanagement.application.service.ConsultarOrdenesCompraMesSer
 import com.jcaa.usersmanagement.application.service.ConsultarBienesDisponiblesService;
 import com.jcaa.usersmanagement.application.service.ConsultarProveedoresCotizacionService;
 import com.jcaa.usersmanagement.application.service.ConsultarHistorialComprasPorCentroCostoService;
+import com.jcaa.usersmanagement.application.service.ConsultarSolicitudesAutorizadasPorAreaService;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
@@ -76,6 +77,7 @@ public final class DependencyContainer {
     private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
     private final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase;
+    private final ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase;
 
     public DependencyContainer() {
         final AppProperties properties = new AppProperties();
@@ -105,6 +107,9 @@ public final class DependencyContainer {
 
         this.consultarHistorialComprasPorCentroCostoUseCase =
                 new ConsultarHistorialComprasPorCentroCostoService(consultasCeaRepository);
+
+        this.consultarSolicitudesAutorizadasPorAreaUseCase =
+                new ConsultarSolicitudesAutorizadasPorAreaService(consultasCeaRepository);
 
         final JavaMailEmailSenderAdapter emailSender =
                 new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
@@ -195,6 +200,10 @@ public final class DependencyContainer {
 
     public ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase() {
         return consultarHistorialComprasPorCentroCostoUseCase;
+    }
+
+    public ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase() {
+        return consultarSolicitudesAutorizadasPorAreaUseCase;
     }
 
     private static Connection buildDatabaseConnection(

@@ -5,13 +5,15 @@ import com.jcaa.usersmanagement.application.port.in.ConsultarOrdenesCompraMesUse
 import com.jcaa.usersmanagement.application.port.in.ConsultarBienesDisponiblesUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarProveedoresCotizacionUseCase;
 import com.jcaa.usersmanagement.application.port.in.ConsultarHistorialComprasPorCentroCostoUseCase;
+import com.jcaa.usersmanagement.application.port.in.ConsultarSolicitudesAutorizadasPorAreaUseCase;
 
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.OperationHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.cea.io.ConsultaCeaPrinter;
 
-
+import java.util.List;
+import java.util.Map;
 
 public final class ConsultasCeaHandler implements OperationHandler {
 
@@ -21,6 +23,7 @@ public final class ConsultasCeaHandler implements OperationHandler {
     private final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase;
     private final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase;
     private final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase;
+    private final ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase;
     private final ConsultaCeaPrinter printer;
 
     public ConsultasCeaHandler(
@@ -29,7 +32,8 @@ public final class ConsultasCeaHandler implements OperationHandler {
             final ConsultarOrdenesCompraMesUseCase consultarOrdenesCompraMesUseCase,
             final ConsultarBienesDisponiblesUseCase consultarBienesDisponiblesUseCase,
             final ConsultarProveedoresCotizacionUseCase consultarProveedoresCotizacionUseCase,
-            final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase) {
+            final ConsultarHistorialComprasPorCentroCostoUseCase consultarHistorialComprasPorCentroCostoUseCase,
+            final ConsultarSolicitudesAutorizadasPorAreaUseCase consultarSolicitudesAutorizadasPorAreaUseCase) {
 
         this.console = console;
         this.consultarSolicitudesPendientesUseCase = consultarSolicitudesPendientesUseCase;
@@ -37,6 +41,7 @@ public final class ConsultasCeaHandler implements OperationHandler {
         this.consultarBienesDisponiblesUseCase = consultarBienesDisponiblesUseCase;
         this.consultarProveedoresCotizacionUseCase = consultarProveedoresCotizacionUseCase;
         this.consultarHistorialComprasPorCentroCostoUseCase = consultarHistorialComprasPorCentroCostoUseCase;
+        this.consultarSolicitudesAutorizadasPorAreaUseCase =  consultarSolicitudesAutorizadasPorAreaUseCase;
         this.printer = new ConsultaCeaPrinter(console);
     }
 
@@ -71,8 +76,8 @@ public final class ConsultasCeaHandler implements OperationHandler {
             } else if (option == 4) {
                 ejecutarConsultaHistorialComprasPorCentroCosto();
             } else if (option == 5) {
-                console.println("  Esta consulta se implementara posteriormente.");
-            } else if (option == 6) {
+                ejecutarConsultaSolicitudesAutorizadasPorArea();
+        } else if (option == 6) {
                 ejecutarConsultaBienesDisponibles();
             } else {
                 console.println("  Opcion no valida.");
@@ -181,6 +186,42 @@ public final class ConsultasCeaHandler implements OperationHandler {
 
             printer.printResults(
                     "HISTORIAL DE COMPRAS POR CENTRO DE COSTO",
+                    resultados
+            );
+
+        } catch (final NumberFormatException exception) {
+            console.println();
+            console.println("  El ID debe ser un numero entero valido.");
+
+        } catch (final IllegalArgumentException exception) {
+            console.println();
+            console.println("  " + exception.getMessage());
+
+        } catch (final PersistenceException exception) {
+            console.println();
+            console.println("  No fue posible ejecutar la consulta en la base de datos.");
+            console.println("  Detalle: " + exception.getMessage());
+        }
+    }
+
+    private void ejecutarConsultaSolicitudesAutorizadasPorArea() {
+
+        console.println();
+        console.println("  SOLICITUDES AUTORIZADAS POR AREA");
+        console.println("  --------------------------------");
+
+        try {
+            final String entrada = console.readRequired(
+                    "  Ingrese el ID del area: "
+            );
+
+            final Long areaId = Long.parseLong(entrada);
+
+            final List<Map<String, Object>> resultados =
+                    consultarSolicitudesAutorizadasPorAreaUseCase.ejecutar(areaId);
+
+            printer.printResults(
+                    "SOLICITUDES AUTORIZADAS POR AREA",
                     resultados
             );
 

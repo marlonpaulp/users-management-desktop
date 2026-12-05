@@ -5,6 +5,7 @@ import com.jcaa.usersmanagement.application.port.out.ConsultarOrdenesCompraMesPo
 import com.jcaa.usersmanagement.application.port.out.ConsultarBienesDisponiblesPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarProveedoresCotizacionPort;
 import com.jcaa.usersmanagement.application.port.out.ConsultarHistorialComprasPorCentroCostoPort;
+import com.jcaa.usersmanagement.application.port.out.ConsultarSolicitudesAutorizadasPorAreaPort;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 
 import java.sql.Connection;
@@ -24,7 +25,8 @@ public final class ConsultasCeaMySQLRepository
         ConsultarOrdenesCompraMesPort,
         ConsultarBienesDisponiblesPort,
         ConsultarProveedoresCotizacionPort,
-        ConsultarHistorialComprasPorCentroCostoPort {
+        ConsultarHistorialComprasPorCentroCostoPort,
+        ConsultarSolicitudesAutorizadasPorAreaPort {
 
     private static final String SQL_SOLICITUDES_PENDIENTES =
             "SELECT "
@@ -154,6 +156,40 @@ public final class ConsultasCeaMySQLRepository
                     + "ON doc.bien_id = b.id "
                     + "WHERE cc.id = ? "
                     + "ORDER BY oc.fecha_orden DESC, oc.numero_orden";
+
+    private static final String SQL_SOLICITUDES_AUTORIZADAS_POR_AREA = """
+        SELECT
+            sc.id AS solicitud_id,
+            sc.numero_solicitud,
+            sc.fecha_solicitud,
+            a.id AS area_id,
+            a.nombre AS area,
+            e.nombre AS empleado_responsable,
+            sc.valor_total,
+            sc.estado AS estado_solicitud,
+            COUNT(au.id) AS autorizaciones_aprobadas,
+            MAX(au.fecha_autorizacion) AS fecha_ultima_autorizacion
+        FROM solicitudes_compra sc
+        INNER JOIN empleados e
+            ON e.id = sc.empleado_responsable_id
+        INNER JOIN areas a
+            ON a.id = e.area_id
+        INNER JOIN autorizaciones_solicitud au
+            ON au.solicitud_id = sc.id
+            AND au.estado = 'APROBADA'
+        WHERE sc.estado = 'AUTORIZADA'
+            AND a.id = ?
+        GROUP BY
+            sc.id,
+            sc.numero_solicitud,
+            sc.fecha_solicitud,
+            a.id,
+            a.nombre,
+            e.nombre,
+            sc.valor_total,
+            sc.estado
+        ORDER BY sc.fecha_solicitud DESC
+        """;
 
     private final Connection connection;
 
@@ -464,5 +500,46 @@ public final class ConsultasCeaMySQLRepository
         } catch (final SQLException exception) {
             throw PersistenceException.becauseCeaQueryFailed(exception);
         }
+    }
+
+    @Override
+    public List<Map<String, Object>> consultarSolicitudesAutorizadasPorArea(
+            final Long areaId) {
+
+        final List<Map<String, Object>> resultados = new ArrayList<>();
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(SQL_SOLICITUDES_AUTORIZADAS_POR_AREA)) {
+
+            statement.setLong(1, areaId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    final Map<String, Object> fila = new LinkedHashMap<>();
+
+                    fila.put("solicitud_id", resultSet.getLong("solicitud_id"));
+                    fila.put("numero_solicitud", resultSet.getString("numero_solicitud"));
+                    fila.put("fecha_solicitud", resultSet.getDate("fecha_solicitud"));
+                    fila.put("area_id", resultSet.getLong("area_id"));
+                    fila.put("area", resultSet.getString("area"));
+                    fila.put("empleado_responsable",
+                            resultSet.getString("empleado_responsable"));
+                    fila.put("valor_total", resultSet.getBigDecimal("valor_total"));
+                    fila.put("estado_solicitud",
+                            resultSet.getString("estado_solicitud"));
+                    fila.put("autorizaciones_aprobadas",
+                            resultSet.getLong("autorizaciones_aprobadas"));
+                    fila.put("fecha_ultima_autorizacion",
+                            resultSet.getTimestamp("fecha_ultima_autorizacion"));
+
+                    resultados.add(fila);
+                }
+            }
+
+        } catch (SQLException exception) {
+            throw PersistenceException.becauseCeaQueryFailed(exception);
+        }
+
+        return resultados;
     }
 }
