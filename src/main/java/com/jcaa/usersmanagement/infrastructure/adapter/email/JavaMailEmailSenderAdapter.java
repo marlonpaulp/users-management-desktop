@@ -12,6 +12,13 @@ import java.io.UnsupportedEncodingException;
 import java.util.Properties;
 import java.util.logging.Level;
 
+import javax.activation.DataHandler;
+import javax.activation.FileDataSource;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMultipart;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 @Log
 public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
 
@@ -46,15 +53,55 @@ public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
   }
 
   private MimeMessage buildMessage(final EmailDestinationModel destination)
-      throws MessagingException, UnsupportedEncodingException {
+          throws MessagingException, UnsupportedEncodingException {
+
     final MimeMessage message = new MimeMessage(mailSession);
-    message.setFrom(new InternetAddress(fromAddress, fromName, CHARSET_UTF8));
+
+    message.setFrom(
+            new InternetAddress(fromAddress, fromName, CHARSET_UTF8)
+    );
+
     message.addRecipient(
-        Message.RecipientType.TO,
-        new InternetAddress(
-            destination.getDestinationEmail(), destination.getDestinationName(), CHARSET_UTF8));
+            Message.RecipientType.TO,
+            new InternetAddress(
+                    destination.getDestinationEmail(),
+                    destination.getDestinationName(),
+                    CHARSET_UTF8
+            )
+    );
+
     message.setSubject(destination.getSubject(), CHARSET_UTF8);
-    message.setContent(destination.getBody(), CONTENT_TYPE_HTML);
+
+    if (destination.getAttachment() == null) {
+      message.setContent(destination.getBody(), CONTENT_TYPE_HTML);
+      return message;
+    }
+
+    final Path attachment = destination.getAttachment();
+
+    if (!Files.isRegularFile(attachment) || !Files.isReadable(attachment)) {
+      throw new MessagingException(
+              "El archivo adjunto no existe o no se puede leer: " + attachment
+      );
+    }
+
+    final MimeBodyPart messageBody = new MimeBodyPart();
+    messageBody.setContent(destination.getBody(), CONTENT_TYPE_HTML);
+
+    final MimeBodyPart attachmentPart = new MimeBodyPart();
+
+    attachmentPart.setDataHandler(
+            new DataHandler(new FileDataSource(attachment.toFile()))
+    );
+
+    attachmentPart.setFileName(attachment.getFileName().toString());
+
+    final MimeMultipart multipart = new MimeMultipart();
+    multipart.addBodyPart(messageBody);
+    multipart.addBodyPart(attachmentPart);
+
+    message.setContent(multipart);
+
     return message;
   }
 
