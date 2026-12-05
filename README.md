@@ -153,3 +153,28 @@ Se encontraron dos cotizaciones:
 **Validación:**
 
 Consulta ejecutada correctamente desde la aplicación Java, conectada a TiDB Cloud mediante JDBC y PreparedStatement.
+
+### Consulta 5. Historial de compras por centro de costo
+Enunciado:
+
+Consultar el historial de compras asociado a un centro de costo específico, mostrando las solicitudes, órdenes de compra, proveedores, bienes adquiridos, cantidades, valores unitarios, subtotales y total acumulado de compras del centro de costo.
+
+Parámetro de entrada:
+- centroCostoId: identificador del centro de costo que se desea consultar.
+- Tipo de dato: Long.
+- Validación: debe ser un valor positivo.
+  Tablas relacionadas:
+- centros_costo
+- solicitudes_compra
+- ordenes_compra
+- proveedores
+- detalle_orden_compra
+- bienes
+
+  Filtros aplicados:
+
+WHERE cc.id = ?
+
+Resultado esperado:
+
+Al consultar el centro de costo con identificador 1, se deben obtener dos registros y un total acumulado de compras de $1.650.000.
