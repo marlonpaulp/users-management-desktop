@@ -47,8 +47,19 @@ public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
       Transport.send(message);
       log.log(Level.INFO, SENDER_EMAIL_LOG, destination.getDestinationEmail());
     } catch (final MessagingException | UnsupportedEncodingException exception) {
+
+      log.log(Level.SEVERE, "Error detallado al enviar correo", exception);
+
+      Throwable cause = exception.getCause();
+
+      while (cause != null) {
+        log.log(Level.SEVERE, "Causa del error SMTP", cause);
+        cause = cause.getCause();
+      }
+
       throw EmailSenderException.becauseSmtpFailed(
-          destination.getDestinationEmail(), exception.getMessage());
+              destination.getDestinationEmail(),
+              exception.getMessage());
     }
   }
 
@@ -119,10 +130,22 @@ public final class JavaMailEmailSenderAdapter implements EmailSenderPort {
 
   private static Properties buildSmtpProperties(final SmtpConfig config) {
     final Properties properties = new Properties();
+
     properties.put(MAIL_SMTP_HOST, config.host());
     properties.put(MAIL_SMTP_PORT, String.valueOf(config.port()));
+
     properties.put(MAIL_SMTP_AUTH, "true");
-    properties.put(MAIL_SMTP_STARTTLS, "true");
+
+    // Seguridad STARTTLS para Gmail (puerto 587)
+    properties.put("mail.smtp.starttls.enable", "true");
+    properties.put("mail.smtp.starttls.required", "true");
+    properties.put("mail.smtp.ssl.enable", "false");
+
+    // Limites de espera para evitar bloqueos
+    properties.put("mail.smtp.connectiontimeout", "15000");
+    properties.put("mail.smtp.timeout", "15000");
+    properties.put("mail.smtp.writetimeout", "15000");
+
     return properties;
   }
 }
